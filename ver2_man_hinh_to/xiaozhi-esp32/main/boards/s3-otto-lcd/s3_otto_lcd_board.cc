@@ -24,9 +24,9 @@
 
 class S3OttoLcdBoard : public WifiBoard {
 private:
+    // Bo ver2 chi co MOT nut: SW2 tren IO0 (in lua "BOOT"). Khong co nut TOUCH
+    // va ASR nhu ver1 — IO47 khong noi di dau, IO38 da thanh SERVO4.
     Button boot_button_;
-    Button touch_button_;
-    Button asr_button_;
     Display* display_ = nullptr;
 
     void InitializeSpi() {
@@ -83,14 +83,15 @@ private:
             app.ToggleChatState();
         });
 
-        asr_button_.OnClick([this]() {
+        // Chi co mot nut nen don chuc nang goi wake word cua nut ASR (ver1) sang
+        // GIU LAU nut BOOT. Nguong giu lay mac dinh cua iot_button (~1,5 giay).
+        // Chuc nang bam-giu-de-nghe cua nut TOUCH (ver1) thi bo han — mot nut
+        // khong cong them duoc nua ma van bam nham.
+        boot_button_.OnLongPress([this]() {
             // Phai trung voi model WakeNet dang bat trong sdkconfig.
             std::string wake_word = "Sophia";
             Application::GetInstance().WakeWordInvoke(wake_word);
         });
-
-        touch_button_.OnPressDown([this]() { Application::GetInstance().StartListening(); });
-        touch_button_.OnPressUp([this]() { Application::GetInstance().StopListening(); });
     }
 
     void InitializeTools() {
@@ -101,9 +102,7 @@ private:
 public:
     S3OttoLcdBoard()
         : WifiBoard(),
-          boot_button_(BOOT_BUTTON_GPIO),
-          touch_button_(TOUCH_BUTTON_GPIO),
-          asr_button_(ASR_BUTTON_GPIO) {
+          boot_button_(BOOT_BUTTON_GPIO) {
         InitializeSpi();
         InitializeLcdDisplay();
         InitializeButtons();
