@@ -9,5 +9,5 @@ include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # "Trim" the build. Include the minimal set of components, main, and anything it depends on.
 idf_build_set_property(MINIMAL_BUILD ON)
 
-set(PROJECT_VER "2.5.5")
+set(PROJECT_VER "2.6.0")  # TAM: cao hon 2.5.6 cua ver1 tren server de khong tu OTA nham
 project(xiaozhi)

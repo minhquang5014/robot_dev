@@ -61,7 +61,7 @@ protected:
     int output_sample_rate_ = 0;
     int input_channels_ = 1;
     int output_channels_ = 1;
-    int output_volume_ = 100;  // 70 -> (0.7)^2 = -6 dB; loa 1 kenh MAX98357A can het muc
+    int output_volume_ = 30;   // TAM: test ver2 cho dong nguoi — tra ve 100 sau  // 70 -> (0.7)^2 = -6 dB; loa 1 kenh MAX98357A can het muc
     float input_gain_ = 0.0;
 
     virtual int Read(int16_t* dest, int samples) = 0;

@@ -11,6 +11,9 @@
 
 #define TAG "main"
 
+void DoLoa();  // TAM: selftest_loa_tam.cc
+void SelftestStart();  // TAM: selftest_tam.cc
+
 extern "C" void app_main(void)
 {
     // Initialize NVS flash for WiFi configuration
@@ -23,7 +26,9 @@ extern "C" void app_main(void)
     ESP_ERROR_CHECK(ret);
 
     // Initialize and run the application
+    DoLoa();  // TAM
     auto& app = Application::GetInstance();
     app.Initialize();
+    SelftestStart();  // TAM
     app.Run();  // This function runs the main event loop and never returns
 }

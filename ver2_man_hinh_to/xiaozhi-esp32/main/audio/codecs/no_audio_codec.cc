@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstdlib>
 #include "no_audio_codec.h"
 
 #include <esp_log.h>
@@ -233,10 +235,18 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
         }
     }
 
+    {   // TAM: selftest - xem co du lieu ra loa khong
+        static int n = 0, pk = 0;
+        for (int i = 0; i < samples; i++) pk = std::max(pk, std::abs((int)data[i]));
+        n += samples;
+        if (n >= 12000) { ESP_LOGI(TAG, "LOA peak=%d vol=%d", pk, output_volume_); n = pk = 0; }
+    }
     size_t bytes_written;
     ESP_ERROR_CHECK(i2s_channel_write(tx_handle_, buffer.data(), samples * sizeof(int32_t), &bytes_written, portMAX_DELAY));
     return bytes_written / sizeof(int32_t);
 }
+
+void SelftestFeed(const int16_t* d, int n);  // TAM: selftest_tam.cc
 
 int NoAudioCodec::Read(int16_t* dest, int samples) {
     size_t bytes_read;
@@ -248,9 +258,35 @@ int NoAudioCodec::Read(int16_t* dest, int samples) {
     }
 
     samples = bytes_read / sizeof(int32_t);
+    // Loc thong cao 1 cuc (~50 Hz o 16 kHz): mic lech nen DC ~20% thang do sau khi khuech dai,
+    // an mat bien do nen noi gan la cat dinh. Loc tren mau 32 bit, TRUOC khi dich/cat.
+    // >> 13 thay vi >> 12: giam 6 dB, do 19/12/2026 tren bo ver2 thay cat dinh luc noi.
+    static float hp_x = 0, hp_y = 0;
+    static bool hp_ready = false;
     for (int i = 0; i < samples; i++) {
-        int32_t value = bit32_buffer[i] >> 12;
+        float x = (float)(bit32_buffer[i] >> 8);
+        if (!hp_ready) { hp_x = x; hp_ready = true; }
+        hp_y = x - hp_x + 0.98f * hp_y;
+        hp_x = x;
+        int32_t value = (int32_t)(hp_y / 32.0f);   // >> 5, cong >> 8 o tren = >> 13
         dest[i] = (value > INT16_MAX) ? INT16_MAX : (value < -INT16_MAX) ? -INT16_MAX : (int16_t)value;
+    }
+    // TAM: do muc mic khi bring-up ver2 - xoa sau
+    SelftestFeed(dest, samples);
+    {
+        static int peak = 0, count = 0, clip = 0;
+        static int64_t sq = 0;
+        for (int i = 0; i < samples; i++) {
+            int v = std::abs((int)dest[i]);
+            peak = std::max(peak, v);
+            clip += v >= INT16_MAX;
+            sq += (int64_t)v * v;
+        }
+        count += samples;
+        if (count >= 16000) {
+            ESP_LOGI(TAG, "MIC peak=%d rms=%d cat_dinh=%d", peak, (int)std::sqrt((double)sq / count), clip);
+            peak = count = clip = 0; sq = 0;
+        }
     }
     return samples;
 }
