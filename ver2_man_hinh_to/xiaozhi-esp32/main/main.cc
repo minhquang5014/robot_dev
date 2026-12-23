@@ -26,9 +26,9 @@ extern "C" void app_main(void)
     ESP_ERROR_CHECK(ret);
 
     // Initialize and run the application
-    DoLoa();  // TAM
+    // DoLoa();  // TAM - tat de khong keu tone 17 giay luc boot. Bo // de do lai.
     auto& app = Application::GetInstance();
     app.Initialize();
-    SelftestStart();  // TAM
+    // SelftestStart();  // TAM - tat de loa khong tu goi Sophia chen vao hoi thoai.
     app.Run();  // This function runs the main event loop and never returns
 }

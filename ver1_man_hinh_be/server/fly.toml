@@ -22,7 +22,15 @@ primary_region = 'sin'
   # ở mức gấp 4-30 lần sàn và chặn luôn ngưỡng thích nghi (sàn x 2,0 ~ 1000).
   # Hậu quả trong log 13:41-13:42: lượt im lặng chỉ có 10/721 khung tính là
   # tiếng nói, chạy 15-28 giây mới chốt.
-  VAD_ENERGY = '1000'
+  # 1000 -> 250 ngày 23/12/2026, đo trên bo ver2 đã mount xong.
+  # Mic ver2 (ICS-43434, đường đọc hạ 6 dB ở no_audio_codec.cc ngày 19/12 để
+  # chống cắt đỉnh) sạch hơn mic ver1 rất nhiều: sàn năng lượng khung đo được
+  # chỉ 12-17, đỉnh lúc phòng im tối đa 111 — trong khi sàn ver1 từng là
+  # 98/504/523/762. Ngưỡng 1000 là thước của ver1, trên ver2 nó ghim trên cả
+  # tiếng nói: loa robot kêu hết cỡ cách mic 2 cm mà chỉ có 12/300 khung vượt
+  # ngưỡng, đỉnh 1884. 250 là 15 lần sàn và 2,2 lần đỉnh lúc im, vẫn chặn được
+  # nhiễu mà không chặn tiếng.
+  VAD_ENERGY = '250'
   VAD_NOISE_RATIO = '2.0'
   VAD_SILENCE_MS = '550'
   # Dáng đi — ba nút như servo_dash.py, xem GAIT trong xiaozhi_server.py

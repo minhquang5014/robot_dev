@@ -73,7 +73,7 @@ void DoLoa() {
             if (f == 1000) { Pins(t); ESP_LOGI(TAG, "VBAT khi keu=%d mV", vbat()); }
             ESP_LOGI(TAG, "%s %d Hz: im=%.1f keu=%.1f", t, f, a, b);
         }
-#if 1   // TAM: 1 = keu 300 Hz mai mai de do bang dong ho, 0 = chay tiep vao app
+#if 0   // TAM: 1 = keu 300 Hz mai mai de do bang dong ho, 0 = chay tiep vao app
         if (stereo16) {
             ESP_LOGI(TAG, "PHAT LIEN TUC 1000 Hz, -10 dBFS");
             for (;;) {

@@ -61,7 +61,16 @@ protected:
     int output_sample_rate_ = 0;
     int input_channels_ = 1;
     int output_channels_ = 1;
-    int output_volume_ = 30;   // TAM: test ver2 cho dong nguoi — tra ve 100 sau  // 70 -> (0.7)^2 = -6 dB; loa 1 kenh MAX98357A can het muc
+    int output_volume_ = 45;   // 30 -> 60 -> 45 ngay 23/12/2026: (0,3)^2 = 0,09 nghia la cat 21 dB,
+                               // trong khi server da day +12 dB den muc cat dinh — vua boost vua cat.
+                               // 60 cho (0,6)^2 = 0,36, hon cu 6 dB. Do tren bo ver2: mic nghe tieng
+                               // loa cua chinh no dinh 6926/32767, cat_dinh=0, nen con thua chan de nang.
+                               // 60 thi SAP NGUON: 'E BOD: Brownout detector was triggered' no dung luc
+                               // loa bat dau keu — dong dinh cua MAX98357A keo VBAT_IN tut duoi nguong
+                               // LDO U3. 45 cho dong chi con 56% so voi 60 ma nang luong VAD gan nhu
+                               // khong kem, vi o 60 mic da xen dinh (cat_dinh=18) nen dinh bi cat cut.
+                               // Muon len 60-100 thi phai bo them tu bulk tren VBAT_IN, hoac chay pin LiPo.
+                               // TAM: tra ve 100 sau  // loa 1 kenh MAX98357A can het muc
     float input_gain_ = 0.0;
 
     virtual int Read(int16_t* dest, int samples) = 0;
